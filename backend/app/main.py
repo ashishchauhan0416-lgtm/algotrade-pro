@@ -1,5 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from app.services import upstox_service
 
 app = FastAPI(title="AlgoTrade Pro")
 
@@ -14,3 +16,16 @@ app.add_middleware(
 @app.get("/")
 def health_check():
     return {"status": "running"}
+
+@app.get("/login/upstox")
+def login_upstox():
+    return RedirectResponse(upstox_service.get_login_url())
+
+@app.get("/callback")
+def upstox_callback(code: str):
+    token_data = upstox_service.exchange_code_for_token(code)
+    return token_data
+
+@app.get("/upstox/funds")
+def upstox_funds():
+    return upstox_service.get_fund_balance()
