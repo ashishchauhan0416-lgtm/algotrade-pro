@@ -29,3 +29,7 @@ def upstox_callback(code: str):
 @app.get("/upstox/funds")
 def upstox_funds():
     return upstox_service.get_fund_balance()
+
+@app.get("/upstox/instruments")
+def upstox_instruments():
+    return upstox_service.get_instruments()

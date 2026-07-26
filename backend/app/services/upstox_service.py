@@ -54,3 +54,8 @@ def get_fund_balance():
     }
     response = requests.get(url, headers=headers)
     return response.json()
+
+def get_instruments():
+    url = "https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz"
+    response = requests.get(url)
+    return {"status_code": response.status_code, "size_bytes": len(response.content)}
