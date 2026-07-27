@@ -59,3 +59,17 @@ def get_instruments():
     url = "https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz"
     response = requests.get(url)
     return {"status_code": response.status_code, "size_bytes": len(response.content)}
+
+def get_quote(instrument_key: str):
+    token = get_stored_token()
+    if not token:
+        return {"error": "No token found. Please login first via /login/upstox"}
+
+    url = "https://api.upstox.com/v2/market-quote/quotes"
+    headers = {
+        "Accept": "application/json",
+        "Authorization": f"Bearer {token}",
+    }
+    params = {"instrument_key": instrument_key}
+    response = requests.get(url, headers=headers, params=params)
+    return response.json()
