@@ -1,4 +1,5 @@
 import os
+import json
 from dotenv import load_dotenv
 from neo_api_client import NeoAPI
 
@@ -8,30 +9,63 @@ CONSUMER_KEY = os.getenv("KOTAK_CONSUMER_KEY")
 UCC = os.getenv("KOTAK_UCC")
 MOBILE_NUMBER = os.getenv("KOTAK_MOBILE_NUMBER")
 MPIN = os.getenv("KOTAK_MPIN")
+SESSION_FILE = "kotak_session.json"
 
 _client = None
 
-def login(totp: str):
-    global _client
-    _client = NeoAPI(
+def _build_client():
+    return NeoAPI(
         environment="prod",
         access_token=None,
         neo_fin_key=None,
         consumer_key=CONSUMER_KEY,
     )
+
+def login(totp: str):
+    global _client
+    _client = _build_client()
     login_result = _client.totp_login(mobile_number=MOBILE_NUMBER, ucc=UCC, totp=totp)
     validate_result = _client.totp_validate(mpin=MPIN)
+
+    if validate_result.get("data", {}).get("status") == "success":
+        with open(SESSION_FILE, "w") as f:
+            json.dump({
+                "token": validate_result["data"]["token"],
+                "sid": validate_result["data"]["sid"],
+            }, f)
+
     return {"login_step": login_result, "validate_step": validate_result}
 
+def _ensure_client():
+    global _client
+    if _client is not None:
+        return _client
+
+    if not os.path.exists(SESSION_FILE):
+        return None
+
+    with open(SESSION_FILE, "r") as f:
+        session = json.load(f)
+
+    _client = NeoAPI(
+        environment="prod",
+        access_token=session["token"],
+        neo_fin_key=None,
+        consumer_key=CONSUMER_KEY,
+    )
+    return _client
+
 def get_limits():
-    if _client is None:
+    client = _ensure_client()
+    if client is None:
         return {"error": "Not logged in. Call /kotak/login first."}
-    return _client.limits()
+    return client.limits()
 
 def get_quote(instrument_token: str, exchange_segment: str):
-    if _client is None:
+    client = _ensure_client()
+    if client is None:
         return {"error": "Not logged in. Call /kotak/login first."}
-    return _client.quotes(
+    return client.quotes(
         instrument_tokens=[{"instrument_token": instrument_token, "exchange_segment": exchange_segment}],
         quote_type="scrip_details",
     )
