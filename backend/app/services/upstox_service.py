@@ -73,3 +73,34 @@ def get_quote(instrument_key: str):
     params = {"instrument_key": instrument_key}
     response = requests.get(url, headers=headers, params=params)
     return response.json()
+
+INDEX_INSTRUMENT_KEYS = {
+    "NIFTY 50": "NSE_INDEX|Nifty 50",
+    "BANK NIFTY": "NSE_INDEX|Nifty Bank",
+    "FIN NIFTY": "NSE_INDEX|Nifty Fin Service",
+    "SENSEX": "BSE_INDEX|SENSEX",
+    "MIDCAP NIFTY": "NSE_INDEX|NIFTY MID SELECT",
+}
+
+# Maps Upstox's instrument key -> the short label the dashboard HTML expects
+KEY_TO_TICKER_LABEL = {
+    "NSE_INDEX|Nifty 50": "NIFTY",
+    "NSE_INDEX|Nifty Bank": "BANKNIFTY",
+    "NSE_INDEX|Nifty Fin Service": "FINNIFTY",
+    "BSE_INDEX|SENSEX": "SENSEX",
+}
+
+def get_market_preview():
+    token = get_stored_token()
+    if not token:
+        return {"error": "No token found. Please login first via /login/upstox"}
+
+    keys_param = ",".join(INDEX_INSTRUMENT_KEYS.values())
+    url = "https://api.upstox.com/v2/market-quote/quotes"
+    headers = {
+        "Accept": "application/json",
+        "Authorization": f"Bearer {token}",
+    }
+    params = {"instrument_key": keys_param}
+    response = requests.get(url, headers=headers, params=params)
+    return response.json()

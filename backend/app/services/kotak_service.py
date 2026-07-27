@@ -13,17 +13,14 @@ SESSION_FILE = "kotak_session.json"
 
 _client = None
 
-def _build_client():
-    return NeoAPI(
+def login(totp: str):
+    global _client
+    _client = NeoAPI(
         environment="prod",
         access_token=None,
         neo_fin_key=None,
         consumer_key=CONSUMER_KEY,
     )
-
-def login(totp: str):
-    global _client
-    _client = _build_client()
     login_result = _client.totp_login(mobile_number=MOBILE_NUMBER, ucc=UCC, totp=totp)
     validate_result = _client.totp_validate(mpin=MPIN)
 
@@ -69,3 +66,15 @@ def get_quote(instrument_token: str, exchange_segment: str):
         instrument_tokens=[{"instrument_token": instrument_token, "exchange_segment": exchange_segment}],
         quote_type="scrip_details",
     )
+
+def get_positions():
+    client = _ensure_client()
+    if client is None:
+        return {"error": "Not logged in. Call /kotak/login first."}
+    return client.positions()
+
+def get_holdings():
+    client = _ensure_client()
+    if client is None:
+        return {"error": "Not logged in. Call /kotak/login first."}
+    return client.holdings()
