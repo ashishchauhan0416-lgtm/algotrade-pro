@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
-from app.services import upstox_service
+from app.services import upstox_service, kotak_service
 
 app = FastAPI(title="AlgoTrade Pro")
 
@@ -33,3 +33,11 @@ def upstox_funds():
 @app.get("/upstox/instruments")
 def upstox_instruments():
     return upstox_service.get_instruments()
+
+@app.get("/kotak/login")
+def kotak_login(totp: str, mpin: str):
+    return kotak_service.login(totp=totp, mpin=mpin)
+
+@app.get("/kotak/limits")
+def kotak_limits():
+    return kotak_service.get_limits()
