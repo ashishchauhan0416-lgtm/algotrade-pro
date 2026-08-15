@@ -5,3 +5,6 @@ node_modules/
 .env
 dist/
 .vscode/
+backend/kotak_session.json
+backend/upstox_token.json
+backend/scrip_dump.json
